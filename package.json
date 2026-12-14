@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "test": "jest --runInBand",
-    "start": "node server.js"
+    "start": "node server.js",
+    "setup": "node database/setup.js"
   },
   "repository": {
     "type": "git",
