@@ -15,6 +15,10 @@ module.exports = (sequelize) => {
             validate: {
                 notEmpty: true
             }
+        },
+        coachId: {
+            type: DataTypes.INTEGER,
+            allowNull: false
         }
     });
 

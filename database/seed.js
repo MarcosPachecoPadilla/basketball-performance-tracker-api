@@ -1,26 +1,88 @@
-const { sequelize, Team, Game, Statistics } = require('./index');
+const bcrypt = require('bcryptjs');
+const { sequelize, User, Team, Game, Statistics } = require('./index');
 
 // Populate the database with sample data
 async function seedDatabase() {
     try {
-        // Reset tables before adding sample data
+        // Prevent resetting the production database
+        if (process.env.NODE_ENV === 'production') {
+            throw new Error('Seeding is only allowed outside production');
+        }
+
         await sequelize.sync({ force: true });
+
+        const hashedPassword = await bcrypt.hash('password123', 10);
+
+        // Create sample users
+        const users = await User.bulkCreate([
+            {
+                name: 'Coach Smith',
+                email: 'coach1@example.com',
+                password: hashedPassword,
+                role: 'coach'
+            },
+            {
+                name: 'Coach Williams',
+                email: 'coach2@example.com',
+                password: hashedPassword,
+                role: 'coach'
+            },
+            {
+                name: 'Daniel Smith',
+                email: 'daniel@example.com',
+                password: hashedPassword,
+                role: 'player'
+            },
+            {
+                name: 'James Wilson',
+                email: 'james@example.com',
+                password: hashedPassword,
+                role: 'player'
+            },
+            {
+                name: 'Michael Brown',
+                email: 'michael@example.com',
+                password: hashedPassword,
+                role: 'player'
+            },
+            {
+                name: 'David Jones',
+                email: 'david@example.com',
+                password: hashedPassword,
+                role: 'player'
+            },
+            {
+                name: 'Chris Miller',
+                email: 'chris@example.com',
+                password: hashedPassword,
+                role: 'player'
+            },
+            {
+                name: 'Ryan Davis',
+                email: 'ryan@example.com',
+                password: hashedPassword,
+                role: 'player'
+            }
+        ], { validate: true });
 
         // Create teams
         const teams = await Team.bulkCreate([
             {
                 name: 'Elkins Eagles',
-                season: '2026-2027'
+                season: '2026-2027',
+                coachId: users[0].id
             },
             {
                 name: 'Charleston Tigers',
-                season: '2026-2027'
+                season: '2026-2027',
+                coachId: users[1].id
             },
             {
                 name: 'Fairmont Lions',
-                season: '2026-2027'
+                season: '2026-2027',
+                coachId: users[1].id
             }
-        ]);
+        ], { validate: true });
 
         // Create games
         const games = await Game.bulkCreate([
@@ -60,13 +122,13 @@ async function seedDatabase() {
                 date: '2026-11-20',
                 result: 'loss'
             }
-        ]);
+        ], { validate: true });
 
         // Create player statistics
         await Statistics.bulkCreate([
             {
                 gameId: games[0].id,
-                playerName: 'Daniel Smith',
+                playerId: users[2].id,
                 points: 18,
                 rebounds: 5,
                 assists: 4,
@@ -77,7 +139,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[0].id,
-                playerName: 'James Wilson',
+                playerId: users[3].id,
                 points: 12,
                 rebounds: 8,
                 assists: 2,
@@ -88,7 +150,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[1].id,
-                playerName: 'Daniel Smith',
+                playerId: users[2].id,
                 points: 15,
                 rebounds: 4,
                 assists: 6,
@@ -99,7 +161,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[1].id,
-                playerName: 'James Wilson',
+                playerId: users[3].id,
                 points: 10,
                 rebounds: 9,
                 assists: 1,
@@ -110,7 +172,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[2].id,
-                playerName: 'Michael Brown',
+                playerId: users[4].id,
                 points: 21,
                 rebounds: 3,
                 assists: 5,
@@ -121,7 +183,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[2].id,
-                playerName: 'David Jones',
+                playerId: users[5].id,
                 points: 8,
                 rebounds: 10,
                 assists: 1,
@@ -132,7 +194,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[3].id,
-                playerName: 'Michael Brown',
+                playerId: users[4].id,
                 points: 24,
                 rebounds: 4,
                 assists: 7,
@@ -143,7 +205,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[3].id,
-                playerName: 'David Jones',
+                playerId: users[5].id,
                 points: 14,
                 rebounds: 11,
                 assists: 2,
@@ -154,7 +216,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[4].id,
-                playerName: 'Chris Miller',
+                playerId: users[6].id,
                 points: 19,
                 rebounds: 6,
                 assists: 3,
@@ -165,7 +227,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[4].id,
-                playerName: 'Ryan Davis',
+                playerId: users[7].id,
                 points: 16,
                 rebounds: 7,
                 assists: 4,
@@ -176,7 +238,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[5].id,
-                playerName: 'Chris Miller',
+                playerId: users[6].id,
                 points: 13,
                 rebounds: 5,
                 assists: 4,
@@ -187,7 +249,7 @@ async function seedDatabase() {
             },
             {
                 gameId: games[5].id,
-                playerName: 'Ryan Davis',
+                playerId: users[7].id,
                 points: 17,
                 rebounds: 8,
                 assists: 2,
@@ -196,9 +258,10 @@ async function seedDatabase() {
                 turnovers: 2,
                 minutesPlayed: 32
             }
-        ]);
+        ], { validate: true });
 
         console.log('Database seeded successfully.');
+        console.log('Users:', await User.count());
         console.log('Teams:', await Team.count());
         console.log('Games:', await Game.count());
         console.log('Statistics:', await Statistics.count());

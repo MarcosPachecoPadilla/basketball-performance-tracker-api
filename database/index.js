@@ -11,9 +11,21 @@ const sequelize = new Sequelize({
 });
 
 // Initialize models
+const User = require('./models/User')(sequelize);
 const Team = require('./models/Team')(sequelize);
 const Game = require('./models/Game')(sequelize);
 const Statistics = require('./models/Statistics')(sequelize);
+
+// One coach has many teams
+User.hasMany(Team, {
+    foreignKey: 'coachId',
+    onDelete: 'RESTRICT'
+});
+
+Team.belongsTo(User, {
+    foreignKey: 'coachId',
+    onDelete: 'RESTRICT'
+});
 
 // One team has many games
 Team.hasMany(Game, {
@@ -22,7 +34,8 @@ Team.hasMany(Game, {
 });
 
 Game.belongsTo(Team, {
-    foreignKey: 'teamId'
+    foreignKey: 'teamId',
+    onDelete: 'CASCADE'
 });
 
 // One game has many statistics records
@@ -32,11 +45,24 @@ Game.hasMany(Statistics, {
 });
 
 Statistics.belongsTo(Game, {
-    foreignKey: 'gameId'
+    foreignKey: 'gameId',
+    onDelete: 'CASCADE'
+});
+
+// One player has many statistics records
+User.hasMany(Statistics, {
+    foreignKey: 'playerId',
+    onDelete: 'RESTRICT'
+});
+
+Statistics.belongsTo(User, {
+    foreignKey: 'playerId',
+    onDelete: 'RESTRICT'
 });
 
 module.exports = {
     sequelize,
+    User,
     Team,
     Game,
     Statistics

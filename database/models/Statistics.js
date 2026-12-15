@@ -6,12 +6,9 @@ module.exports = (sequelize) => {
             type: DataTypes.INTEGER,
             allowNull: false
         },
-        playerName: {
-            type: DataTypes.STRING,
-            allowNull: false,
-            validate: {
-                notEmpty: true
-            }
+        playerId: {
+            type: DataTypes.INTEGER,
+            allowNull: false
         },
         points: {
             type: DataTypes.INTEGER,
@@ -76,6 +73,13 @@ module.exports = (sequelize) => {
                 min: 0
             }
         }
+    }, {
+        indexes: [
+            {
+                unique: true,
+                fields: ['gameId', 'playerId']
+            }
+        ]
     });
 
     return Statistics;
